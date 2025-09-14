@@ -1,0 +1,77 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Control loop frequency in Hz
+    
+    # Joint state broadcaster - publishes all joint states to /joint_states topic
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    
+    # Tilt controllers - Position control for precise angle control
+    front_left_tilt_controller:
+      type: position_controllers/JointPositionController
+    rear_left_tilt_controller:
+      type: position_controllers/JointPositionController
+    front_right_tilt_controller:
+      type: position_controllers/JointPositionController
+    rear_right_tilt_controller:
+      type: position_controllers/JointPositionController
+    
+    # Propeller controllers - Velocity control for thrust/RPM control
+    front_left_prop_controller:
+      type: velocity_controllers/JointVelocityController
+    rear_left_prop_controller:
+      type: velocity_controllers/JointVelocityController
+    front_right_prop_controller:
+      type: velocity_controllers/JointVelocityController
+    rear_right_prop_controller:
+      type: velocity_controllers/JointVelocityController
+
+# Individual controller parameters for TILT joints (Position Control)
+front_left_tilt_controller:
+  ros__parameters:
+    joint: front_left_tilt_joint           # Which joint this controller manages
+    command_interfaces: [position]        # Accepts position commands
+    state_interfaces: [position, velocity] # Provides position and velocity feedback
+
+rear_left_tilt_controller:
+  ros__parameters:
+    joint: rear_left_tilt_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+front_right_tilt_controller:
+  ros__parameters:
+    joint: front_right_tilt_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+rear_right_tilt_controller:
+  ros__parameters:
+    joint: rear_right_tilt_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+# Individual controller parameters for PROPELLER joints (Velocity Control)
+front_left_prop_controller:
+  ros__parameters:
+    joint: front_left_prop_joint           # Which joint this controller manages
+    command_interfaces: [velocity]        # Accepts velocity commands (RPM)
+    state_interfaces: [position, velocity] # Provides position and velocity feedback
+
+rear_left_prop_controller:
+  ros__parameters:
+    joint: rear_left_prop_joint
+    command_interfaces: [velocity]
+    state_interfaces: [position, velocity]
+
+front_right_prop_controller:
+  ros__parameters:
+    joint: front_right_prop_joint
+    command_interfaces: [velocity]
+    state_interfaces: [position, velocity]
+
+rear_right_prop_controller:
+  ros__parameters:
+    joint: rear_right_prop_joint
+    command_interfaces: [velocity]
+    state_interfaces: [position, velocity]

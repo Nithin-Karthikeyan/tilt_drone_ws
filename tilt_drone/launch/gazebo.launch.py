@@ -176,25 +176,25 @@ def generate_launch_description():
     
     # Spawn robot first
     ld.add_action(TimerAction(
-        period=7.0,
+        period=10.0,
         actions=[spawn_robot_cmd]
     ))
     
     # Start controller manager
     ld.add_action(TimerAction(
-        period=10.0,
+        period=15.0,
         actions=[controller_manager_cmd]
     ))
     
     # Start joint state broadcaster
     ld.add_action(TimerAction(
-        period=15.0,
+        period=20.0,
         actions=[joint_state_broadcaster_cmd]
     ))
     
     # Start tilt controller
     ld.add_action(TimerAction(
-        period=18.0,
+        period=25.0,
         actions=[tilt_position_controller_cmd]
     ))
 
