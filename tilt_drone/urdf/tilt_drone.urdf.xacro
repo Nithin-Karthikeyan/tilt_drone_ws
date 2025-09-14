@@ -53,4 +53,77 @@
   <xacro:barometer_sensor parent_link="base_link"/>
   <xacro:magnetometer_sensor parent_link="imu_link"/>
 
+  <!-- ROS2 Control Interface -->
+  <ros2_control name="tilt_drone_control" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    
+    <!-- Tilt Motor Joints -->
+    <joint name="left_front_tilt_joint">
+      <command_interface name="position">
+        <param name="min">${tilt_limit_lower}</param>
+        <param name="max">${tilt_limit_upper}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    
+    <joint name="left_rear_tilt_joint">
+      <command_interface name="position">
+        <param name="min">${tilt_limit_lower}</param>
+        <param name="max">${tilt_limit_upper}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    
+    <joint name="right_front_tilt_joint">
+      <command_interface name="position">
+        <param name="min">${tilt_limit_lower}</param>
+        <param name="max">${tilt_limit_upper}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    
+    <joint name="right_rear_tilt_joint">
+      <command_interface name="position">
+        <param name="min">${tilt_limit_lower}</param>
+        <param name="max">${tilt_limit_upper}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <!-- Propeller Joints -->
+    <joint name="left_front_prop_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    
+    <joint name="left_rear_prop_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    
+    <joint name="right_front_prop_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    
+    <joint name="right_rear_prop_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
 </robot>

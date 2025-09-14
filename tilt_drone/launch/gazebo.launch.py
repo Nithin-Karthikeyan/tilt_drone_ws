@@ -15,6 +15,7 @@ def generate_launch_description():
     
     # Paths - UPDATED for your package structure
     urdf_file = os.path.join(pkg_tilt_drone, 'urdf', 'tilt_drone.urdf.xacro')
+    controller_config_file = os.path.join(pkg_tilt_drone, 'config', 'controllers.yaml')
     
     # World file paths - check both locations
     custom_world_file = os.path.join(pkg_tilt_drone, 'worlds', 'empty.sdf')
@@ -78,7 +79,48 @@ def generate_launch_description():
         }]
     )
 
-    # ros_gz bridge for essential topics
+    # Controller Manager
+    controller_manager_cmd = Node(
+        package='controller_manager',
+        executable='ros2_control_node',
+        name='controller_manager',
+        output='screen',
+        parameters=[
+            {'use_sim_time': use_sim_time},
+            controller_config_file
+        ]
+    )
+
+    # Joint State Broadcaster (reads joint states)
+    joint_state_broadcaster_cmd = Node(
+        package='controller_manager',
+        executable='spawner',
+        name='joint_state_broadcaster_spawner',
+        arguments=['joint_state_broadcaster'],
+        parameters=[{'use_sim_time': use_sim_time}],
+        output='screen'
+    )
+
+    # Position Controller (writes joint commands)
+    position_controller_cmd = Node(
+        package='controller_manager',
+        executable='spawner',
+        name='position_controller_spawner',
+        arguments=['tilt_position_controller'],
+        parameters=[{'use_sim_time': use_sim_time}],
+        output='screen'
+    )
+    # Velocity Controller for propellers  
+    velocity_controller_cmd = Node(
+        package='controller_manager',
+        executable='spawner',
+        name='velocity_controller_spawner',
+        arguments=['prop_velocity_controller'],
+        parameters=[{'use_sim_time': use_sim_time}],
+        output='screen'
+    )
+
+    # ros_gz bridge for essential topics + joint states
     bridge_cmd = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -87,6 +129,7 @@ def generate_launch_description():
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
             '/tf_static@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
+            '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
         ],
         parameters=[{'use_sim_time': use_sim_time}],
         output='screen'
@@ -124,8 +167,30 @@ def generate_launch_description():
     
     # Delay spawning robot to ensure Gazebo is fully loaded
     ld.add_action(TimerAction(
-        period=5.0,
+        period=10.0,
         actions=[spawn_robot_cmd]
+    ))
+    
+    # Start controller manager after robot spawn
+    ld.add_action(TimerAction(
+        period=15.0,
+        actions=[controller_manager_cmd]
+    ))
+    
+    # Start controllers after controller manager
+    ld.add_action(TimerAction(
+        period=20.0,
+        actions=[joint_state_broadcaster_cmd]
+    ))
+    
+    ld.add_action(TimerAction(
+        period=25.0,
+        actions=[position_controller_cmd]
+    ))
+    
+    ld.add_action(TimerAction(
+        period=30.0,
+        actions=[velocity_controller_cmd]
     ))
 
     return ld
